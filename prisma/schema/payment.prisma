@@ -1,0 +1,20 @@
+model Payment {
+  id            String @id @default(uuid())
+  transactionId String @unique @db.VarChar(100)
+
+  rentalRequestId String        @unique
+  rentalRequest   RentalRequest @relation(fields: [rentalRequestId], references: [id], onDelete: Cascade)
+
+  tenantId String
+  tenant   User   @relation(fields: [tenantId], references: [id])
+
+  amount    Decimal         @db.Decimal(10, 2)
+  method    String          @db.VarChar(50)
+  provider  PaymentProvider
+  status    PaymentStatus   @default(PENDING)
+  paidAt    DateTime?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@map("payments")
+}

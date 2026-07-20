@@ -1,0 +1,17 @@
+model Review {
+  id String @id @default(uuid())
+
+  tenantId String
+  tenant   User   @relation(fields: [tenantId], references: [id])
+
+  propertyId String   @unique
+  property   Property @relation(fields: [propertyId], references: [id])
+
+  rentalRequestId String        @unique
+  rentalRequest   RentalRequest @relation(fields: [rentalRequestId], references: [id], onDelete: Cascade)
+
+  rating    Int      @db.SmallInt
+  comment   String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
