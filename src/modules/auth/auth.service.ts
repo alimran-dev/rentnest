@@ -1,7 +1,8 @@
 import bcrypt from "bcryptjs";
-import type { IRegisterUserPayload } from "./auth.interface";
+import type { ILoginUserPayload, IRegisterUserPayload } from "./auth.interface";
 import config from "../../config";
 import { prisma } from "../../lib/prisma";
+import { jwtUtils } from "../../utils/jwt";
 
 const registerUserIntoDB = async (payload: IRegisterUserPayload)=>{
   const {email, name, password, phone, role} = payload;
@@ -30,7 +31,35 @@ const registerUserIntoDB = async (payload: IRegisterUserPayload)=>{
   return result;
 }
 
+const loginUserFromDB = async (payload:ILoginUserPayload)=>{
+  const {email, password} =  payload;
+  const user = await prisma.user.findUnique({
+    where: {
+      email
+    }
+  })
 
+  if(!user){
+    throw new Error("User does not exist");
+  }
+
+  const isMatchedPass = await bcrypt.compare(password, user.password);
+  if(!isMatchedPass){
+    throw new Error("Invalid Credentials");
+  }
+  const jwtPayload = {
+    email,
+    name: user.name,
+    role: user.role,
+    status: user.status
+  }
+  const accessToken = await jwtUtils.createToken(jwtPayload, config.jwt_access_token_secret, config.jwt_access_expires_in);
+
+  const refreshToken = await jwtUtils.createToken(jwtPayload, config.jwt_refresh_token_secret, config.jwt_refresh_expires_in);
+
+  return {accessToken, refreshToken}
+}
 export const authServices = {
-  registerUserIntoDB
+  registerUserIntoDB,
+  loginUserFromDB
 }

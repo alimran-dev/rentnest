@@ -15,6 +15,32 @@ const registerUser = catchAsync(async (req: Request,res: Response)=>{
 })
 
 
+const loginUser = catchAsync(async (req: Request, res: Response)=>{
+  const {accessToken, refreshToken} = await authServices.loginUserFromDB(req.body);
+
+  res.cookie("access-token",accessToken,{
+    httpOnly: true,
+    sameSite: "none",
+    secure: false,
+    maxAge: 1000 * 60 * 60 * 24,
+  })
+  res.cookie("refresh-token",refreshToken,{
+    httpOnly: true,
+    sameSite: "none",
+    secure: false,
+    maxAge: 1000 * 60 * 60 * 24 * 7,
+  })
+
+  sendResponse(res,{
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "User logged in successfully",
+    data: {accessToken, refreshToken}
+  })
+})
+
+
 export const authControllers = {
-  registerUser
+  registerUser,
+  loginUser
 }

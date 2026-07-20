@@ -5,3 +5,8 @@ export interface IRegisterUserPayload {
   phone: string;
   role?: string;
 }
+
+export interface ILoginUserPayload {
+  email: string;
+  password: string;
+}
