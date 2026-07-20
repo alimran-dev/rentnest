@@ -6,6 +6,7 @@ import { sendResponse } from "./utils/sendResponse";
 import httpStatus from "http-status";
 import { notFound } from "./middlewares/notFound";
 import { globalErrorHandler } from "./middlewares/globalErrorHandler";
+import { authRoutes } from "./modules/auth/auth.route";
 const app: Application = express();
 
 app.use(cors({
@@ -24,6 +25,9 @@ app.get("/",(req: Request,res: Response)=>{
     message: "Server is running"
   })
 })
+
+
+app.use("/api/auth", authRoutes);
 
 
 app.use(notFound);

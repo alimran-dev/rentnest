@@ -7,4 +7,5 @@ export default {
   port: process.env.PORT!,
   db_url: process.env.DATABASE_URL!,
   client_url: process.env.CLIENT_URL!,
+  bcrypt_salt_round: process.env.BCRYPT_SALT_ROUND!,
 }
