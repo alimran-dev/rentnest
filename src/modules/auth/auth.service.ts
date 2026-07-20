@@ -3,6 +3,7 @@ import type { ILoginUserPayload, IRegisterUserPayload } from "./auth.interface";
 import config from "../../config";
 import { prisma } from "../../lib/prisma";
 import { jwtUtils } from "../../utils/jwt";
+import type { JwtPayload } from "jsonwebtoken";
 
 const registerUserIntoDB = async (payload: IRegisterUserPayload)=>{
   const {email, name, password, phone, role} = payload;
@@ -59,7 +60,34 @@ const loginUserFromDB = async (payload:ILoginUserPayload)=>{
 
   return {accessToken, refreshToken}
 }
+
+const refreshToken = async (token: string)=>{
+  if(!token){
+    throw new Error("You do not provided access token");
+  }
+
+  const {success, data, error} = jwtUtils.verifyToken(token, config.jwt_refresh_token_secret);
+  if(!success){
+    throw new Error(error);
+  }
+  const {email} = data as JwtPayload;
+  const user = await prisma.user.findUnique({
+    where: {
+      email
+    }
+  })
+  const jwtPayload = {
+    email,
+    name: user?.name,
+    role: user?.role,
+    status: user?.status,
+  }
+  const accessToken = jwtUtils.createToken(jwtPayload,config.jwt_access_token_secret, config.jwt_access_expires_in);
+
+  return accessToken;
+}
 export const authServices = {
   registerUserIntoDB,
-  loginUserFromDB
+  loginUserFromDB,
+  refreshToken,
 }
