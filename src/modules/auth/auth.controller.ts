@@ -3,6 +3,7 @@ import { catchAsync } from "../../utils/catchAsync";
 import { authServices } from "./auth.service";
 import { sendResponse } from "../../utils/sendResponse";
 import httpStatus from "http-status";
+import type { JwtPayload } from "jsonwebtoken";
 
 const registerUser = catchAsync(async (req: Request,res: Response)=>{
   const result = await authServices.registerUserIntoDB(req.body);
@@ -61,8 +62,19 @@ const refreshToken = catchAsync(async(req: Request, res: Response)=>{
 })
 
 
+const getUserProfile = catchAsync( async (req: Request, res: Response)=>{
+  const result = await authServices.getUserProfileFromDB(req.user as JwtPayload);
+  sendResponse(res,{
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "User profile retrived successfully.",
+    data: result,
+  })
+})
+
 export const authControllers = {
   registerUser,
   loginUser,
-  refreshToken
+  refreshToken,
+  getUserProfile
 }

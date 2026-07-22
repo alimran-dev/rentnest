@@ -86,8 +86,23 @@ const refreshToken = async (token: string)=>{
 
   return accessToken;
 }
+
+const getUserProfileFromDB = async (user: JwtPayload)=>{
+  const {email, name, id, role}=user;
+  const result = await prisma.user.findUnique({
+    where: {
+      email
+    },
+    omit:{
+      password: true,
+    }
+  })
+
+  return result;
+}
 export const authServices = {
   registerUserIntoDB,
   loginUserFromDB,
   refreshToken,
+  getUserProfileFromDB
 }
