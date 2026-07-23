@@ -13,7 +13,7 @@ declare global{
       user?: {
         email: string;
         name: string;
-        id: string;
+        status: string;
         role: Role;
       }
     }
@@ -34,7 +34,7 @@ export const auth = (...requiredRoles:Role[]) =>{
       throw new Error(error);
     }
 
-    const {email, name, id, role} = data as JwtPayload;
+    const {email, name, status, role} = data as JwtPayload;
 
     if(requiredRoles.length && !requiredRoles.includes(role)){
       throw new Error("Forbidden. You don't have access to this resource.")
@@ -60,7 +60,7 @@ export const auth = (...requiredRoles:Role[]) =>{
     req.user={
       email,
       name,
-      id,
+      status,
       role
     }
 

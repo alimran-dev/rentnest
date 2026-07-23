@@ -7,7 +7,7 @@ model Property {
   categoryId String
   category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
-  title       String         @db.VarBit(150)
+  title       String         @db.VarChar(150)
   description String?
   location    String         @db.VarChar(255)
   city        String         @db.VarChar(100)
